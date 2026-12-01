@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import os
+import tempfile
+import uuid
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -14,6 +19,16 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+# Enable this mode for public review deployments. Each browser session gets an
+# isolated SQLite log, so one evaluator's demonstration cannot block another.
+PUBLIC_DEMO = os.environ.get("CREATORIQ_PUBLIC_DEMO", "false").lower() in {"1", "true", "yes"}
+if PUBLIC_DEMO and "creatoriq_review_db" not in st.session_state:
+    st.session_state["creatoriq_review_db"] = str(
+        Path(tempfile.gettempdir()) / "creatoriq-reviews" / f"{uuid.uuid4().hex}.db"
+    )
+REVIEW_DB = Path(st.session_state["creatoriq_review_db"]) if PUBLIC_DEMO else None
+
 
 st.markdown("""
 <style>
@@ -41,6 +56,12 @@ st.markdown("""
   <p class="small-note">Edxso AI Engineer Intern Assignment · Evidence-first prototype</p>
 </div>
 """, unsafe_allow_html=True)
+
+if PUBLIC_DEMO:
+    st.info(
+        "Public reviewer demo: your outreach log is isolated to this browser session. "
+        "The host may erase demo logs after restart. No email or social message is sent."
+    )
 
 base = load_data()
 scored = evaluate(base)
@@ -244,7 +265,7 @@ with outreach:
                     ok, msg = send_or_simulate(
                         row, st.session_state.get("email_draft", email_text),
                         st.session_state.get("dm_draft", dm_text),
-                        simulate=True, channel="EMAIL",
+                        simulate=True, channel="EMAIL", db_path=REVIEW_DB,
                     )
                     (st.success if ok else st.warning)(msg)
         else:
@@ -253,13 +274,13 @@ with outreach:
                 ok, msg = send_or_simulate(
                     row, st.session_state.get("email_draft", email_text),
                     st.session_state.get("dm_draft", dm_text),
-                    simulate=True, channel="SOCIAL_DM",
+                    simulate=True, channel="SOCIAL_DM", db_path=REVIEW_DB,
                 )
                 (st.success if ok else st.warning)(msg)
 
 with tracker:
     st.subheader("Outreach history")
-    log = outreach_log()
+    log = outreach_log(db_path=REVIEW_DB)
     if log.empty:
         st.info("No outreach activity has been recorded yet.")
     else:

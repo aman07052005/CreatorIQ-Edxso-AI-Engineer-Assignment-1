@@ -212,3 +212,21 @@ def test_manual_social_duplicate_is_blocked_but_other_channel_is_distinct(tmp_pa
     assert duplicate[0] is False
     assert "duplicate" in duplicate[1].lower()
     assert email[0] is True
+
+
+def test_reviewer_database_paths_are_isolated(tmp_path):
+    from src.pipeline import outreach_log, send_or_simulate
+    row = _eligible_row()
+    first_db = tmp_path / "reviewer-1.db"
+    second_db = tmp_path / "reviewer-2.db"
+
+    first = send_or_simulate(row, "Test email", "Test DM", channel="EMAIL", db_path=first_db)
+    second = send_or_simulate(row, "Test email", "Test DM", channel="EMAIL", db_path=second_db)
+    assert first[0] is True
+    assert second[0] is True
+    assert len(outreach_log(db_path=first_db)) == 1
+    assert len(outreach_log(db_path=second_db)) == 1
+
+    duplicate = send_or_simulate(row, "Test email", "Test DM", channel="EMAIL", db_path=first_db)
+    assert duplicate[0] is False
+    assert "duplicate" in duplicate[1].lower()

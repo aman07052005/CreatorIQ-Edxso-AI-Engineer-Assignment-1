@@ -303,12 +303,14 @@ def send_or_simulate(
     dm_message: str,
     simulate: bool = True,
     channel: str = "EMAIL",
+    db_path: Path | None = None,
 ) -> tuple[bool, str]:
     """
     EMAIL: simulation only, requires valid email + public source metadata.
     SOCIAL_DM: records a manual-ready draft; it never sends a platform message.
     """
-    init_db(DB_PATH)
+    db_path = Path(db_path) if db_path is not None else DB_PATH
+    init_db(db_path)
     channel = channel.strip().upper()
     if channel not in {"EMAIL", "SOCIAL_DM"}:
         return False, "Unsupported outreach channel."
@@ -346,7 +348,7 @@ def send_or_simulate(
 
     timestamp = datetime.now(timezone.utc).isoformat()
     try:
-        with sqlite3.connect(DB_PATH) as con:
+        with sqlite3.connect(db_path) as con:
             con.execute("""
                 INSERT INTO outreach (
                     influencer_key, influencer_name, channel, email,
@@ -367,9 +369,10 @@ def send_or_simulate(
     )
 
 
-def outreach_log() -> pd.DataFrame:
-    init_db(DB_PATH)
-    with sqlite3.connect(DB_PATH) as con:
+def outreach_log(db_path: Path | None = None) -> pd.DataFrame:
+    db_path = Path(db_path) if db_path is not None else DB_PATH
+    init_db(db_path)
+    with sqlite3.connect(db_path) as con:
         return pd.read_sql_query("""
             SELECT influencer_name, channel, email, status, sent_at,
                    mode, source_url, error

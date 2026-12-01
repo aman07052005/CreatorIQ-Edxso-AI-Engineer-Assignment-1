@@ -3,6 +3,10 @@
 CreatorIQ is a Python + Streamlit prototype for discovering creators, filtering by audience size and content relevance, enriching public contact data, generating personalized outreach drafts, and logging safe outreach simulations.
 
 
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for public reviewer deployment steps, session-isolated demo logging, and the persistence limitation.
+
 ## Demo video
 
 **CreatorIQ product demonstration (4 minutes 14 seconds):** [Watch the demo on Google Drive](https://drive.google.com/file/d/1m6LWF3JEJhwXgB9-RYpMe5M5uCGpQlvq/view?usp=sharing)
@@ -41,7 +45,7 @@ The expanded records are sourced from public creator-directory pages. Instagram 
 | Email-eligible public contact routes (all records) | 15 |
 | Email-eligible public contact routes (in-range) | 15 |
 | Personalized message sets generated for PASS creators | 7 |
-| Automated tests | 19 passed |
+| Automated tests | 20 passed |
 
 The 19 non-`Not Found` email fields across the full 97-record dataset are **not 19 direct creator emails**. They include professional, channel, organization, public collaboration, manager, business, and third-party directory routes. The three Socialveins intermediary addresses are explicitly labeled `THIRD_PARTY_DIRECTORY_CONTACT` and are excluded from the email-simulation eligibility rule. Manager/business contacts are identified by `contact_type` and should be checked for campaign suitability before use.
 
